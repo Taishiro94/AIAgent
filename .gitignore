@@ -11,3 +11,6 @@ wheels/
 
 # Private Keys
 .env
+
+#generated files
+#morelorem.txt
