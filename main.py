@@ -1,6 +1,7 @@
 import argparse, os
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 def main():
     #loading environmentals like keys.
@@ -15,11 +16,14 @@ def main():
     args = parser.parse_args()
     prompt = args.user_prompt
 
+    #provide Gemini with a chat history
+    messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
+
     
     #creating api client connection and generating a response
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model='gemini-2.5-flash', contents=prompt
+        model='gemini-2.5-flash', contents=messages
         )
     
     #check if response was successfull
