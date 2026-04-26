@@ -1,22 +1,32 @@
-import os
+import argparse, os
 from dotenv import load_dotenv
 from google import genai
 
 def main():
+    #loading environmentals like keys.
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     if api_key == None:
         raise RuntimeError("API Key not found")
-    prompt = 'Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.'
-    client = genai.Client(api_key=api_key)
+    
+    #parse user Arguments to create a prompt
+    parser = argparse.ArgumentParser(description="Input User Prompt")
+    parser.add_argument("user_prompt", type=str, help="insert the prompt for Gemini to answer.")
+    args = parser.parse_args()
+    prompt = args.user_prompt
 
+    
+    #creating api client connection and generating a response
+    client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model='gemini-2.5-flash', contents=prompt
         )
     
+    #check if response was successfull
     if response.usage_metadata == None:
         raise RuntimeError("API Request failed")
 
+    #print the output onto the shell.
     print(f"User prompt: {prompt}")
     print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
     print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
