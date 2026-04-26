@@ -2,6 +2,7 @@ import argparse, os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import system_prompt
 
 def main():
     #loading environmentals like keys.
@@ -24,7 +25,10 @@ def main():
     #creating api client connection and generating a response
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model='gemini-2.5-flash', contents=messages
+        model='gemini-2.5-flash',
+        contents=messages,
+        config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0),
+        
         )
     
     #check if response was successfull
