@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
+from call_function import available_functions
 
 def main():
     #loading environmentals like keys.
@@ -27,8 +28,7 @@ def main():
     response = client.models.generate_content(
         model='gemini-2.5-flash',
         contents=messages,
-        config=types.GenerateContentConfig(system_instruction=system_prompt, temperature=0),
-        
+        config=types.GenerateContentConfig(tools=[available_functions], system_instruction=system_prompt, temperature=0),
         )
     
     #check if response was successfull
@@ -41,7 +41,11 @@ def main():
         print(f"User prompt: {prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-    print(response.text)
+    if response.function_calls is not None:
+        for function in response.function_calls:
+            print(f'Calling function:{function.name}({function.args})')
+    else:
+        print(response.text)
  
 
 if __name__ == "__main__":
