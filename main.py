@@ -43,7 +43,7 @@ def main():
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
     if response.function_calls is not None:
         for function in response.function_calls:
-            print(f'Calling function:{function.name}({function.args})')
+            print(f'Calling function: {function.name}({function.args})')
     else:
         print(response.text)
  
