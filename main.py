@@ -13,6 +13,7 @@ def main():
     #parse user Arguments to create a prompt
     parser = argparse.ArgumentParser(description="Input User Prompt")
     parser.add_argument("user_prompt", type=str, help="insert the prompt for Gemini to answer.")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
     prompt = args.user_prompt
 
@@ -31,9 +32,11 @@ def main():
         raise RuntimeError("API Request failed")
 
     #print the output onto the shell.
-    print(f"User prompt: {prompt}")
-    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-    print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+    #iff verbose flag is set, give more info
+    if args.verbose:
+        print(f"User prompt: {prompt}")
+        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
     print(response.text)
  
 
