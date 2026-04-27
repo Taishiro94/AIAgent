@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 def main():
     #loading environmentals like keys.
@@ -43,7 +43,19 @@ def main():
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
     if response.function_calls is not None:
         for function in response.function_calls:
-            print(f'Calling function: {function.name}({function.args})')
+            function_call_result = call_function(function)
+            if function_call_result.parts:
+                if function_call_result.parts[0].function_response is None:
+                    raise Exception("Error during function call 2 - no result")
+                else:
+                    if function_call_result.parts[0].function_response.response is None:
+                        raise Exception("Error during function call 3 - no result")
+                    else:
+                        lst_func_results = [function_call_result.parts[0]]
+                        if args.verbose:
+                            print(f"-> {function_call_result.parts[0].function_response.response}")
+            else:
+                raise Exception("Error during function call - no result")
     else:
         print(response.text)
  
